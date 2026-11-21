@@ -1,0 +1,5 @@
+/rotabr
+/rotabr.exe
+*.o
+*.obj
+*.pdb
