@@ -3,3 +3,7 @@
 *.o
 *.obj
 *.pdb
+
+# Configuracoes pessoais de editor
+.vscode/
+.idea/

@@ -10,6 +10,14 @@ Na raiz do repositório, com GCC disponível:
 gcc -std=c11 -Wall -Wextra -pedantic src/main.c -o rotabr
 ```
 
+Ou, com `make` instalado:
+
+```sh
+make          # compila e gera ./rotabr
+make teste    # compara a saida com tests/saidaN.txt
+make limpar   # apaga o executavel
+```
+
 Execute `./rotabr` no Linux ou no Git Bash, ou `.\rotabr.exe` no PowerShell. Digite `FIM` para encerrar. A base já lê a entrada padrão linha por linha. As consultas e os cadastros serão implementados nas issues.
 
 ## Projeto e testes
