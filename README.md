@@ -7,7 +7,7 @@ Projeto final de Estrutura de Dados de ChaMatteCoder e Kauã. O RotaBR modela um
 Na raiz do repositório, com GCC disponível:
 
 ```sh
-gcc -std=c11 -Wall -Wextra -pedantic src/main.c -o rotabr
+gcc -std=c11 -Wall -Wextra -pedantic src/main.c src/grafo.c -o rotabr
 ```
 
 Ou, com `make` instalado:
