@@ -42,4 +42,16 @@ int grafo_vizinhos(const Grafo *g, int cidade, int vizinhos[]);
  * Usado por VIZINHOS e tambem pode ser usado por ALCANCE e REGIOES. */
 void grafo_ordenar_por_nome(const Grafo *g, int cidades[], int quantidade);
 
+/* Algoritmo de Dijkstra (versao simples, sem heap).
+ * Calcula o menor caminho de "origem" ate "destino".
+ * Retorna a distancia total em km, ou -1 se nao existe caminho.
+ * O vetor "anterior" recebe, para cada cidade, a cidade que vem antes
+ * dela no menor caminho (-1 para a origem). */
+int grafo_dijkstra(const Grafo *g, int origem, int destino, int anterior[]);
+
+/* Usa o vetor "anterior" do Dijkstra para montar o caminho na ordem
+ * origem -> destino dentro do vetor "caminho".
+ * Retorna quantas cidades o caminho tem. */
+int grafo_montar_caminho(const int anterior[], int destino, int caminho[]);
+
 #endif

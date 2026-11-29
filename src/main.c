@@ -155,6 +155,54 @@ void comando_vizinhos(const Grafo *g, const char *linha)
     }
 }
 
+/* ROTA <origem> <destino>
+ * Mostra o menor caminho calculado pelo Dijkstra e a distancia total. */
+void comando_rota(const Grafo *g, const char *linha)
+{
+    char nome_origem[TAM_LEITURA];
+    char nome_destino[TAM_LEITURA];
+    int anterior[MAX_CIDADES];
+    int caminho[MAX_CIDADES];
+    int origem, destino;
+    int km, quantidade, i;
+
+    printf("> %s\n", linha);
+
+    if (sscanf(linha, "%*s %63s %63s", nome_origem, nome_destino) != 2) {
+        printf("ERRO: use ROTA <origem> <destino>\n");
+        return;
+    }
+
+    origem = buscar_cidade(g, nome_origem);
+    if (origem == -1) {
+        printf("ERRO: cidade %s nao encontrada\n", nome_origem);
+        return;
+    }
+
+    destino = buscar_cidade(g, nome_destino);
+    if (destino == -1) {
+        printf("ERRO: cidade %s nao encontrada\n", nome_destino);
+        return;
+    }
+
+    km = grafo_dijkstra(g, origem, destino, anterior);
+    if (km == -1) {
+        printf("SEM ROTA\n");
+        return;
+    }
+
+    quantidade = grafo_montar_caminho(anterior, destino, caminho);
+
+    /* Imprime "A -> B -> C (X km)" */
+    for (i = 0; i < quantidade; i++) {
+        if (i > 0) {
+            printf(" -> ");
+        }
+        printf("%s", g->nomes[caminho[i]]);
+    }
+    printf(" (%d km)\n", km);
+}
+
 int main(void)
 {
     Grafo grafo;
@@ -178,6 +226,8 @@ int main(void)
             comando_estrada(&grafo, linha);
         } else if (strcmp(comando, "VIZINHOS") == 0) {
             comando_vizinhos(&grafo, linha);
+        } else if (strcmp(comando, "ROTA") == 0) {
+            comando_rota(&grafo, linha);
         } else {
             fprintf(stderr, "Comando ainda nao implementado: %s\n", comando);
         }
