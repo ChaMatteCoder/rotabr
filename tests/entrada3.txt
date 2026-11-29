@@ -1,0 +1,19 @@
+CIDADE Curitiba
+CIDADE Londrina
+CIDADE Maringa
+CIDADE Cascavel
+CIDADE Porto_Alegre
+CIDADE Pelotas
+CIDADE Manaus
+ESTRADA Curitiba Londrina 380
+ESTRADA Londrina Maringa 100
+ESTRADA Curitiba Cascavel 500
+ESTRADA Maringa Cascavel 330
+ESTRADA Porto_Alegre Pelotas 260
+VIZINHOS Manaus
+ALCANCE Curitiba
+ROTA Curitiba Maringa
+ROTA Curitiba Pelotas
+ROTA Pelotas Manaus
+REGIOES
+FIM

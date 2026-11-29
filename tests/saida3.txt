@@ -1,0 +1,15 @@
+> VIZINHOS Manaus
+Nenhum vizinho
+> ALCANCE Curitiba
+Cascavel Londrina Maringa
+> ROTA Curitiba Maringa
+Curitiba -> Londrina -> Maringa (480 km)
+> ROTA Curitiba Pelotas
+SEM ROTA
+> ROTA Pelotas Manaus
+SEM ROTA
+> REGIOES
+3 regioes
+Regiao 1: Cascavel Curitiba Londrina Maringa
+Regiao 2: Manaus
+Regiao 3: Pelotas Porto_Alegre

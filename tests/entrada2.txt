@@ -1,0 +1,16 @@
+CIDADE Campinas
+CIDADE Salvador
+CIDADE Recife
+CIDADE Fortaleza
+CIDADE Campinas
+CIDADE Salvador
+ESTRADA Campinas Salvador 900
+ESTRADA Salvador Recife 800
+ESTRADA Recife Fortaleza 630
+HASH Campinas
+HASH Salvador
+HASH Recife
+HASH Natal
+VIZINHOS Salvador
+ROTA Campinas Fortaleza
+FIM

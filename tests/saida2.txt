@@ -1,0 +1,15 @@
+ERRO: cidade Campinas ja cadastrada
+ERRO: cidade Salvador ja cadastrada
+> HASH Campinas
+Campinas -> posicao 14
+> HASH Salvador
+Salvador -> posicao 14
+> HASH Recife
+Recife -> posicao 16
+> HASH Natal
+ERRO: cidade Natal nao encontrada
+> VIZINHOS Salvador
+Campinas 900
+Recife 800
+> ROTA Campinas Fortaleza
+Campinas -> Salvador -> Recife -> Fortaleza (2330 km)
