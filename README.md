@@ -7,7 +7,7 @@ Projeto final de Estrutura de Dados de ChaMatteCoder e Kauã. O RotaBR modela um
 Na raiz do repositório, com GCC disponível:
 
 ```sh
-gcc -std=c11 -Wall -Wextra -pedantic src/main.c src/grafo.c -o rotabr
+gcc -std=c11 -Wall -Wextra -pedantic src/main.c src/grafo.c src/hash.c -o rotabr
 ```
 
 Ou, com `make` instalado:
@@ -18,7 +18,7 @@ make teste    # compara a saida com tests/saidaN.txt
 make limpar   # apaga o executavel
 ```
 
-Execute `./rotabr` no Linux ou no Git Bash, ou `.\rotabr.exe` no PowerShell. Digite `FIM` para encerrar. A base já lê a entrada padrão linha por linha. As consultas e os cadastros serão implementados nas issues.
+Execute `./rotabr` no Linux ou no Git Bash, ou `.\rotabr.exe` no PowerShell. Digite `FIM` para encerrar. O programa lê os comandos da entrada padrão, um por linha.
 
 ## Projeto e testes
 

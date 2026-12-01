@@ -7,3 +7,6 @@
 # Configuracoes pessoais de editor
 .vscode/
 .idea/
+
+# Guia pessoal de estudo
+GUIA_APRESENTACAO.md

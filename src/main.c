@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "grafo.h"
+#include "hash.h"
 
 /* Le o nome em um espaco maior que MAX_NOME para conseguir
  * perceber quando o usuario digitou um nome grande demais. */
@@ -35,30 +36,13 @@ int nome_valido(const char *nome)
     return 1;
 }
 
-/* Devolve o indice da cidade com esse nome, ou -1 se ela nao existe.
- *
- * PROVISORIO: por enquanto procura o nome olhando cidade por cidade.
- * Quando a tabela hash da issue #2 estiver pronta, esta funcao passa
- * a chamar a busca da hash, e o resto do programa nao muda. */
-int buscar_cidade(const Grafo *g, const char *nome)
-{
-    int i;
-
-    for (i = 0; i < g->num_cidades; i++) {
-        if (strcmp(g->nomes[i], nome) == 0) {
-            return i;
-        }
-    }
-
-    return -1;
-}
-
 /* CIDADE <nome>
  * Nao imprime nada quando da certo. */
-void comando_cidade(Grafo *g, const char *linha)
+void comando_cidade(Grafo *g, No *tabela[], const char *linha)
 {
     char nome[TAM_LEITURA];
     char sobra[2];
+    int indice;
 
     /* "sobra" detecta uma palavra a mais, como em "CIDADE Sao Paulo":
      * o nome nao pode ter espaco, entao isso e um erro. */
@@ -67,23 +51,27 @@ void comando_cidade(Grafo *g, const char *linha)
         return;
     }
 
-    if (buscar_cidade(g, nome) != -1) {
+    if (hash_buscar(tabela, nome) != -1) {
         printf("ERRO: cidade %s ja cadastrada\n", nome);
         return;
     }
 
-    if (grafo_adicionar_cidade(g, nome) == -1) {
+    indice = grafo_adicionar_cidade(g, nome);
+    if (indice == -1) {
         printf("ERRO: limite de %d cidades atingido\n", MAX_CIDADES);
         return;
     }
 
-    /* Quando a hash da issue #2 estiver pronta, o nome e o indice
-     * devolvido acima tambem serao inseridos na tabela aqui. */
+    /* Guarda a cidade na hash para encontrar pelo nome depois. */
+    if (!hash_inserir(tabela, nome, indice)) {
+        printf("ERRO: memoria insuficiente\n");
+        exit(EXIT_FAILURE);
+    }
 }
 
 /* ESTRADA <cidade1> <cidade2> <km>
  * Nao imprime nada quando da certo. */
-void comando_estrada(Grafo *g, const char *linha)
+void comando_estrada(Grafo *g, No *tabela[], const char *linha)
 {
     char nome_a[TAM_LEITURA];
     char nome_b[TAM_LEITURA];
@@ -95,13 +83,13 @@ void comando_estrada(Grafo *g, const char *linha)
         return;
     }
 
-    a = buscar_cidade(g, nome_a);
+    a = hash_buscar(tabela, nome_a);
     if (a == -1) {
         printf("ERRO: cidade %s nao encontrada\n", nome_a);
         return;
     }
 
-    b = buscar_cidade(g, nome_b);
+    b = hash_buscar(tabela, nome_b);
     if (b == -1) {
         printf("ERRO: cidade %s nao encontrada\n", nome_b);
         return;
@@ -122,7 +110,7 @@ void comando_estrada(Grafo *g, const char *linha)
 
 /* VIZINHOS <cidade>
  * Lista as cidades ligadas diretamente, em ordem alfabetica, com o km. */
-void comando_vizinhos(const Grafo *g, const char *linha)
+void comando_vizinhos(const Grafo *g, No *tabela[], const char *linha)
 {
     char nome[TAM_LEITURA];
     int vizinhos[MAX_CIDADES];
@@ -137,7 +125,7 @@ void comando_vizinhos(const Grafo *g, const char *linha)
         return;
     }
 
-    cidade = buscar_cidade(g, nome);
+    cidade = hash_buscar(tabela, nome);
     if (cidade == -1) {
         printf("ERRO: cidade %s nao encontrada\n", nome);
         return;
@@ -157,7 +145,7 @@ void comando_vizinhos(const Grafo *g, const char *linha)
 
 /* ROTA <origem> <destino>
  * Mostra o menor caminho calculado pelo Dijkstra e a distancia total. */
-void comando_rota(const Grafo *g, const char *linha)
+void comando_rota(const Grafo *g, No *tabela[], const char *linha)
 {
     char nome_origem[TAM_LEITURA];
     char nome_destino[TAM_LEITURA];
@@ -173,13 +161,13 @@ void comando_rota(const Grafo *g, const char *linha)
         return;
     }
 
-    origem = buscar_cidade(g, nome_origem);
+    origem = hash_buscar(tabela, nome_origem);
     if (origem == -1) {
         printf("ERRO: cidade %s nao encontrada\n", nome_origem);
         return;
     }
 
-    destino = buscar_cidade(g, nome_destino);
+    destino = hash_buscar(tabela, nome_destino);
     if (destino == -1) {
         printf("ERRO: cidade %s nao encontrada\n", nome_destino);
         return;
@@ -203,13 +191,107 @@ void comando_rota(const Grafo *g, const char *linha)
     printf(" (%d km)\n", km);
 }
 
+/* HASH <cidade>
+ * Mostra a posicao da cidade na tabela hash. */
+void comando_hash(No *tabela[], const char *linha)
+{
+    char nome[TAM_LEITURA];
+
+    printf("> %s\n", linha);
+
+    if (sscanf(linha, "%*s %63s", nome) != 1) {
+        printf("ERRO: use HASH <cidade>\n");
+        return;
+    }
+
+    if (hash_buscar(tabela, nome) == -1) {
+        printf("ERRO: cidade %s nao encontrada\n", nome);
+        return;
+    }
+
+    printf("%s -> posicao %d\n", nome, hash_posicao(nome));
+}
+
+/* ALCANCE <cidade>
+ * Lista as cidades alcancaveis, em ordem alfabetica. */
+void comando_alcance(const Grafo *g, No *tabela[], const char *linha)
+{
+    char nome[TAM_LEITURA];
+    int alcancadas[MAX_CIDADES];
+    int origem, quantidade, i;
+
+    printf("> %s\n", linha);
+
+    if (sscanf(linha, "%*s %63s", nome) != 1) {
+        printf("ERRO: use ALCANCE <cidade>\n");
+        return;
+    }
+
+    origem = hash_buscar(tabela, nome);
+    if (origem == -1) {
+        printf("ERRO: cidade %s nao encontrada\n", nome);
+        return;
+    }
+
+    quantidade = grafo_alcance(g, origem, alcancadas);
+    grafo_ordenar_por_nome(g, alcancadas, quantidade);
+
+    if (quantidade == 0) {
+        printf("Nenhuma cidade alcancavel\n");
+        return;
+    }
+
+    for (i = 0; i < quantidade; i++) {
+        if (i > 0) {
+            printf(" ");
+        }
+        printf("%s", g->nomes[alcancadas[i]]);
+    }
+    printf("\n");
+}
+
+/* REGIOES
+ * Lista os grupos de cidades ligadas entre si. */
+void comando_regioes(const Grafo *g, const char *linha)
+{
+    int ordem[MAX_CIDADES];
+    int regiao[MAX_CIDADES];
+    int quantidade, r, i;
+
+    printf("> %s\n", linha);
+
+    /* Com as cidades em ordem alfabetica, as regioes
+     * tambem saem ordenadas pela primeira cidade. */
+    for (i = 0; i < g->num_cidades; i++) {
+        ordem[i] = i;
+    }
+    grafo_ordenar_por_nome(g, ordem, g->num_cidades);
+
+    quantidade = grafo_regioes(g, ordem, regiao);
+    printf("%d regioes\n", quantidade);
+
+    for (r = 1; r <= quantidade; r++) {
+        printf("Regiao %d:", r);
+
+        /* Imprime so as cidades que pertencem a esta regiao. */
+        for (i = 0; i < g->num_cidades; i++) {
+            if (regiao[ordem[i]] == r) {
+                printf(" %s", g->nomes[ordem[i]]);
+            }
+        }
+        printf("\n");
+    }
+}
+
 int main(void)
 {
     Grafo grafo;
+    No *tabela[TAM_HASH];
     char linha[256];
     char comando[16];
 
     grafo_iniciar(&grafo);
+    hash_iniciar(tabela);
 
     while (fgets(linha, sizeof linha, stdin) != NULL) {
         remover_fim_de_linha(linha);
@@ -219,19 +301,28 @@ int main(void)
         }
 
         if (strcmp(comando, "FIM") == 0) {
-            return EXIT_SUCCESS;
+            break;
         } else if (strcmp(comando, "CIDADE") == 0) {
-            comando_cidade(&grafo, linha);
+            comando_cidade(&grafo, tabela, linha);
         } else if (strcmp(comando, "ESTRADA") == 0) {
-            comando_estrada(&grafo, linha);
+            comando_estrada(&grafo, tabela, linha);
         } else if (strcmp(comando, "VIZINHOS") == 0) {
-            comando_vizinhos(&grafo, linha);
+            comando_vizinhos(&grafo, tabela, linha);
         } else if (strcmp(comando, "ROTA") == 0) {
-            comando_rota(&grafo, linha);
+            comando_rota(&grafo, tabela, linha);
+        } else if (strcmp(comando, "HASH") == 0) {
+            comando_hash(tabela, linha);
+        } else if (strcmp(comando, "ALCANCE") == 0) {
+            comando_alcance(&grafo, tabela, linha);
+        } else if (strcmp(comando, "REGIOES") == 0) {
+            comando_regioes(&grafo, linha);
         } else {
-            fprintf(stderr, "Comando ainda nao implementado: %s\n", comando);
+            fprintf(stderr, "Comando desconhecido: %s\n", comando);
         }
     }
+
+    /* Libera a memoria da hash antes de sair. */
+    hash_liberar(tabela);
 
     return ferror(stdin) ? EXIT_FAILURE : EXIT_SUCCESS;
 }

@@ -150,3 +150,77 @@ int grafo_montar_caminho(const int anterior[], int destino, int caminho[])
 
     return quantidade;
 }
+
+int grafo_alcance(const Grafo *g, int origem, int alcancadas[])
+{
+    int fila[MAX_CIDADES];
+    int visitada[MAX_CIDADES];
+    int inicio = 0; /* de onde sai o proximo da fila */
+    int fim = 0;    /* onde entra o proximo da fila */
+    int quantidade = 0;
+    int atual, i;
+
+    for (i = 0; i < g->num_cidades; i++) {
+        visitada[i] = 0;
+    }
+
+    /* Comeca colocando a origem na fila. */
+    visitada[origem] = 1;
+    fila[fim] = origem;
+    fim++;
+
+    while (inicio < fim) {
+        /* Tira a primeira cidade da fila. */
+        atual = fila[inicio];
+        inicio++;
+
+        /* Coloca na fila os vizinhos que ainda nao foram visitados. */
+        for (i = 0; i < g->num_cidades; i++) {
+            if (g->distancia[atual][i] > 0 && !visitada[i]) {
+                visitada[i] = 1;
+                fila[fim] = i;
+                fim++;
+
+                alcancadas[quantidade] = i;
+                quantidade++;
+            }
+        }
+    }
+
+    return quantidade;
+}
+
+/* DFS recursiva: marca a cidade e todas as que estao ligadas a ela. */
+static void dfs(const Grafo *g, int cidade, int numero, int regiao[])
+{
+    int i;
+
+    regiao[cidade] = numero;
+
+    for (i = 0; i < g->num_cidades; i++) {
+        if (g->distancia[cidade][i] > 0 && regiao[i] == 0) {
+            dfs(g, i, numero, regiao);
+        }
+    }
+}
+
+int grafo_regioes(const Grafo *g, const int ordem[], int regiao[])
+{
+    int quantidade = 0;
+    int i;
+
+    /* 0 = cidade ainda nao visitada. */
+    for (i = 0; i < g->num_cidades; i++) {
+        regiao[i] = 0;
+    }
+
+    /* Cada cidade ainda sem regiao comeca uma regiao nova. */
+    for (i = 0; i < g->num_cidades; i++) {
+        if (regiao[ordem[i]] == 0) {
+            quantidade++;
+            dfs(g, ordem[i], quantidade, regiao);
+        }
+    }
+
+    return quantidade;
+}

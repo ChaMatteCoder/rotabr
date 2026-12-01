@@ -54,4 +54,15 @@ int grafo_dijkstra(const Grafo *g, int origem, int destino, int anterior[]);
  * Retorna quantas cidades o caminho tem. */
 int grafo_montar_caminho(const int anterior[], int destino, int caminho[]);
 
+/* Busca em largura (BFS) com fila.
+ * Preenche "alcancadas" com as cidades que da para chegar saindo da
+ * origem (sem contar a origem). Retorna quantas foram encontradas. */
+int grafo_alcance(const Grafo *g, int origem, int alcancadas[]);
+
+/* Separa o mapa em regioes usando busca em profundidade (DFS).
+ * "ordem" tem todas as cidades, na ordem em que serao visitadas.
+ * Preenche regiao[i] com o numero da regiao da cidade i (1, 2, ...).
+ * Retorna quantas regioes existem. */
+int grafo_regioes(const Grafo *g, const int ordem[], int regiao[]);
+
 #endif
