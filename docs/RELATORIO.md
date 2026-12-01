@@ -1,10 +1,8 @@
 # RotaBR — Relatório Técnico
 
 **Disciplina:** Estrutura de Dados — Projeto Final\
-**Integrantes:** Matheus da Silva Fernandes e Kauã\
+**Integrantes:** Matheus da Silva Fernandes e Kauã Henrique\
 **Repositório:** github.com/ChaMatteCoder/rotabr
-
-> **Rascunho.** As seções 3.3, 4.3 e 4.4 e o uso da hash em 4.1 descrevem a tabela hash (#2) e os percursos BFS e DFS (#4) como planejados em `docs/ESTRUTURA.md`. Elas devem ser conferidas com o código quando essas issues forem integradas, e esta nota removida.
 
 ## 1. Introdução
 
@@ -78,8 +76,11 @@ typedef struct No {
     struct No *proximo;
 } No;
 
-No *tabela[53];
+#define TAM_HASH 53
+No *tabela[TAM_HASH];
 ```
+
+O módulo `hash.c` tem cinco funções: `hash_iniciar` (todas as posições começam em `NULL`), `hash_posicao` (calcula a posição), `hash_inserir` (cria um nó com `malloc` e o coloca no fim da lista da posição), `hash_buscar` (percorre a lista comparando nomes e devolve o índice, ou `-1`) e `hash_liberar` (chamada no `FIM` para dar `free` em todos os nós).
 
 A posição é calculada pela função **djb2**, com `unsigned int`:
 
@@ -104,8 +105,8 @@ Com no máximo 50 cidades em 53 posições, o fator de carga é menor que 1, e a
 
 ### 4.1 CIDADE, ESTRADA e VIZINHOS
 
-- **CIDADE** valida o nome (1 a 50 caracteres, só letras, números e `_`), recusa duplicatas e o cadastro além de 50 cidades. Em seguida, guarda o nome no próximo índice livre e o insere na hash.
-- **ESTRADA** encontra os dois índices pela hash e grava a distância nas duas posições da matriz. Ela recusa cidade inexistente, distância não positiva e estrada de uma cidade para ela mesma.
+- **CIDADE** valida o nome (1 a 50 caracteres, só letras, números e `_`) e usa `hash_buscar` para recusar duplicatas. Também recusa o cadastro além de 50 cidades. Em seguida, guarda o nome no próximo índice livre do grafo e chama `hash_inserir` com esse índice.
+- **ESTRADA** encontra os dois índices com `hash_buscar` e grava a distância nas duas posições da matriz. Ela recusa cidade inexistente, distância não positiva e estrada de uma cidade para ela mesma.
 - **VIZINHOS** percorre a linha da cidade na matriz (O(V)) e ordena os vizinhos por nome com **ordenação por inserção** (O(k²), com k vizinhos).
 
 ### 4.2 ROTA — Dijkstra
@@ -129,23 +130,25 @@ O laço termina quando o destino é visitado ou quando não sobra cidade alcanç
 
 ### 4.3 ALCANCE — BFS
 
-O comando `ALCANCE` faz uma **busca em largura (BFS)** a partir da origem, com uma **fila própria**:
+A função `grafo_alcance` faz uma **busca em largura (BFS)** a partir da origem. A **fila própria** é um vetor de 50 posições com dois índices: `inicio` (de onde sai a próxima cidade) e `fim` (onde entra a próxima). Como cada cidade entra na fila no máximo uma vez, 50 posições bastam.
 
 1. marca a origem como visitada e a coloca na fila;
-2. enquanto a fila não estiver vazia, retira uma cidade e percorre sua linha na matriz;
-3. todo vizinho ainda não visitado é marcado e colocado na fila.
+2. enquanto `inicio < fim`, retira a cidade `fila[inicio]` e percorre a linha dela na matriz;
+3. todo vizinho ainda não visitado é marcado, colocado na fila e guardado no vetor de resultado.
 
-Ao final, as cidades visitadas, exceto a origem, são ordenadas por nome e impressas. No exemplo, `ALCANCE Santos` lista as seis cidades da região de Santos.
+A origem nunca entra no resultado, porque é marcada antes do laço. No fim, o `main.c` ordena o resultado por nome e o imprime. No exemplo, `ALCANCE Santos` lista as seis outras cidades da região de Santos.
 
 **Complexidade.** Cada cidade entra na fila no máximo uma vez, e para cada uma a linha da matriz é percorrida: **O(V²)**. A ordenação por inserção do resultado também custa O(V²) no pior caso.
 
 ### 4.4 REGIOES — DFS
 
-O comando `REGIOES` encontra os **componentes conexos** do grafo com **busca em profundidade (DFS)**. Ele percorre as cidades em ordem e, a cada cidade ainda não visitada, inicia uma DFS. Tudo o que essa DFS alcançar forma uma região. Uma cidade sem estradas forma uma região sozinha.
+A função `grafo_regioes` encontra os **componentes conexos** do grafo com **busca em profundidade (DFS)** recursiva. O vetor `regiao[i]` guarda o número da região da cidade `i`, e `0` significa "ainda não visitada". Assim, o mesmo vetor serve para marcar as visitas e para guardar a resposta.
 
-Cada região tem suas cidades ordenadas por nome, e as regiões são ordenadas pela primeira cidade. No exemplo, o resultado são 2 regiões: o interior e o litoral paulista, e Paraty com Ubatuba.
+A cada cidade ainda com `regiao == 0`, o contador de regiões aumenta e a função `dfs` marca a cidade e chama a si mesma para cada vizinho não marcado. Uma cidade sem estradas forma uma região sozinha.
 
-**Complexidade.** Cada cidade é visitada uma única vez, e para cada uma a linha da matriz é percorrida: **O(V²)** para todas as regiões, mais a ordenação.
+O `main.c` passa as cidades **em ordem alfabética**. Com isso, cada região nova começa pela menor cidade que ainda não tem região, e as regiões já saem numeradas pela primeira cidade, sem precisar ordená-las depois. Para imprimir a região `r`, o programa percorre a mesma ordem alfabética e mostra as cidades com `regiao == r`. No exemplo, o resultado são 2 regiões: o interior e o litoral paulista, e Paraty com Ubatuba.
+
+**Complexidade.** Cada cidade é visitada uma única vez, e para cada uma a linha da matriz é percorrida: **O(V²)** para todas as regiões. A ordenação inicial custa O(V²), e a impressão percorre V cidades para cada uma das R regiões, O(R·V) ≤ O(V²).
 
 ### 4.5 Resumo
 
@@ -158,7 +161,7 @@ Cada região tem suas cidades ordenadas por nome, e as regiões são ordenadas p
 | `ALCANCE` | BFS com fila | O(V²) |
 | `REGIOES` | DFS | O(V²) |
 
-O espaço é dominado pela matriz: **O(V²)**.
+O espaço é dominado pela matriz, **O(V²)**. A tabela hash usa O(53 + n): as 53 posições mais um nó por cidade.
 
 ## 5. Testes
 
@@ -170,8 +173,8 @@ O comando `make teste` roda cada `tests/entradaN.txt` e compara a saída com `te
 | 2 | Colisão na hash (Campinas e Salvador na posição 14), cadastro duplicado e `HASH` de cidade inexistente. |
 | 3 | Cidade isolada (Manaus), rota entre regiões diferentes (`SEM ROTA`) e escolha do caminho mais curto pelo Dijkstra. |
 
-O programa também compila sem avisos com `gcc -std=c11 -Wall -Wextra -pedantic`.
+Na versão final, os três testes mostram `OK`, e o programa compila sem avisos com `gcc -std=c11 -Wall -Wextra -pedantic` a partir de um clone limpo do repositório.
 
 ## 6. Conclusão
 
-O RotaBR usa cada conteúdo da disciplina em uma parte bem delimitada: o grafo em matriz de adjacência guarda o mapa, a tabela hash localiza as cidades pelo nome, a BFS e a DFS respondem a perguntas de alcance e conectividade, e o Dijkstra encontra a menor rota. Com no máximo 50 cidades, as versões simples desses algoritmos, todas O(V²), respondem instantaneamente e mantêm o código fácil de ler e de explicar.
+O RotaBR usa cada conteúdo da disciplina em uma parte bem delimitada: matriz de adjacência para o mapa, hash para localizar cidades, BFS e DFS para alcance e regiões, e Dijkstra para a menor rota. Com até 50 cidades, essas versões simples, todas O(V²), respondem na hora e mantêm o código fácil de explicar.
