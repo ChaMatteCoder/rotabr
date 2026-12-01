@@ -1,4 +1,3 @@
-#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,6 +15,15 @@ void remover_fim_de_linha(char *linha)
     linha[strcspn(linha, "\r\n")] = '\0';
 }
 
+/* Retorna 1 se o caractere e letra sem acento, numero ou '_'. */
+int caractere_valido(char c)
+{
+    return (c >= 'a' && c <= 'z') ||
+           (c >= 'A' && c <= 'Z') ||
+           (c >= '0' && c <= '9') ||
+           c == '_';
+}
+
 /* Um nome valido tem de 1 a 50 caracteres e usa apenas
  * letras sem acento, numeros e '_' (exemplo: Sao_Paulo). */
 int nome_valido(const char *nome)
@@ -28,7 +36,7 @@ int nome_valido(const char *nome)
     }
 
     for (i = 0; i < tamanho; i++) {
-        if (!isalnum((unsigned char) nome[i]) && nome[i] != '_') {
+        if (!caractere_valido(nome[i])) {
             return 0;
         }
     }
